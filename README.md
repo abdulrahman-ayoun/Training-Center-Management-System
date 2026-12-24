@@ -24,23 +24,16 @@
 
 المتطلبات Windows x64 و.NET 10 SDK وNode.js مع npm وPostgreSQL على localhost:5432. يحتاج أول تشغيل اتصالًا لاستعادة الحزم. أوقف النسخة السابقة على المنفذين 5000 و4200. فك الضغط في مجلد مستقل وشغّل Start.cmd. اكتب كلمة مرور postgres في النافذة فقط. لا تضع كلمة المرور أو رمز JWT في Git.
 
-ينشئ المشغل قاعدة TrainingCenterFullStack ويترك TrainingCenterLab كما هي. إذا كان الاسم الجديد مستخدمًا لمشروع آخر، اختر اسمًا فارغًا في TrainingCenter.Api/appsettings.json قبل البدء. يستخدم المشغل EF Core Code First ويولد InitialCreate وملف ModelSnapshot عند أول تشغيل ثم يطبق الترحيل. احتفظ بمجلد Migrations الناتج وارفعه مع الكود. في التشغيل التالي يعتمد على الملفات الموجودة. مجلد .tools محلي.
+يشغّل Start.cmd الموقع على http://localhost:4200 والـAPI على http://localhost:5000 باستخدام قاعدة TrainingCenterDemo. لا يضيف سجلات اختبار عند كل تشغيل. تُضاف بيانات طالبين تجريبيين عند التهيئة الأولى فقط. تبقى قاعدة TrainingCenterFullStack القديمة وبياناتها منفصلة. الحسابات مستقلة بين القاعدتين. أنشئ حسابًا عبر Register ثم Login. أعد تسجيل الدخول بعد إعادة تشغيل الخادم لأن مفتاح JWT مؤقت. الترقيات موجودة في TrainingCenter.Api/Migrations.
 
-يفتح الموقع على http://localhost:4200 والواجهة البرمجية على http://localhost:5000/openapi/v1.json . اترك نافذتي الخادمين مفتوحتين. أنشئ حسابًا من Register ثم Login. استخدم بيانات تجريبية فقط. يولّد الخادم مفتاح JWT مؤقتًا عند التشغيل، فبعد إعادة تشغيله سجّل الدخول من جديد. يمكن ضبط Jwt__Key محليًا بمفتاح عشوائي Base64 طوله 32 بايت قبل الترميز.
+## الاختبارات
 
-## الفحص والتسليم
-
-كل تشغيل عبر Start.cmd يضيف حساب اختبار وبيانات تجريبية بأسماء مميزة ويختبر الطلبات المحلية ويكتب QA/Results.md من جديد. لا تُنشر كلمات مرور أو رموز في النتائج. للتشغيل التالي بدون الاختبارات بعد نجاح الإعداد، افتح PowerShell داخل TrainingCenter.Api وشغّل السطرين التاليين ثم افتح نافذة منفصلة داخل training-center-client وشغّل npm start.
+لا تشغّل الاختبارات على قاعدة العرض. أوقف خادم العرض قبل بدء خادم الاختبار. افتح PowerShell داخل TrainingCenter.Api واستخدم الأوامر أدناه لتشغيل الخادم بقاعدة البيانات الأصلية TrainingCenterFullStack بعد إعداد الأدوات بواسطة Start.cmd.
 
 ```powershell
 $env:TRAINING_DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Local postgres password' -AsSecureString)).Password
+..\.tools\dotnet-ef.exe database update
 dotnet run --launch-profile TrainingCenter.Api
 ```
 
-لإعادة الفحص وحده شغّل node QA/run.mjs من جذر المشروع والـAPI يعمل. الملف QA/REPORT.md خطة أولية. استخدم Results.md بعد التشغيل وراجع الحالات الفاشلة قبل التسليم.
-
-في Postman استورد QA/TrainingCenter.postman_collection.json وشغّل المجموعة بالترتيب مرة واحدة. يبدأ الطلب الأول بمعرّف جديد وتستخدم بقية الطلبات المتغيرات الناتجة تلقائيًا. التقط الطلب والنتيجة مع الحالة للطلبات 01 و07 و08 و25 أو 26. عند تصوير الطلب 01 أخفِ كلمة المرور، وعند تصوير 08 أظهر نوع Bearer دون إظهار الرمز. احتفظ بالصور في QA وأضف روابطها للتقرير. اختبارات Node لا تستبدل هذه الصور.
-
-راجع الواجهة بالموقع الحقيقي أيضًا. جرّب حسابًا جديدًا ثم إضافة طالب والبحث عنه، تعديل بياناته، إنشاء دورة وتعيين مدرب وتسجيل الطالب وإلغاء تسجيله، ثم تسجيل الخروج والتحقق من اختفاء أزرار التعديل. سجّل النتائج الفعلية في التقرير.
-
-الواجهة مبنية على Angular Standalone وReactive Forms وSignals. المسارات الرئيسية /students و/instructors و/courses و/enrollments/new و/login و/register. الـAPI تستخدم Controllers وDTOs وEF Core وPostgreSQL. القراءة عامة، والتعديلات تتطلب JWT عدا إنشاء الحساب والدخول. لا توجد أدوار.
+من جذر المشروع في نافذة ثانية شغّل node QA/run.mjs عند الحاجة فقط. الاختبارات تضيف بيانات تجريبية إلى قاعدة الاختبار وتكتب النتائج في [Results.md](QA/Results.md). ملف [REPORT.md](QA/REPORT.md) هو الخطة الأصلية. يمكن استيراد [مجموعة Postman](QA/TrainingCenter.postman_collection.json) وتشغيلها بالترتيب على خادم الاختبار. لا تعرض كلمات المرور أو رموز JWT في الصور.

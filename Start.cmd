@@ -2,7 +2,9 @@
 setlocal
 cd /d "%~dp0" || exit /b 1
 echo Training Center - local development
-echo This creates TrainingCenterFullStack and sample QA records.
+rem Keep previous test runs in the original database.
+set "ConnectionStrings__Default=Host=localhost;Port=5432;Database=TrainingCenterDemo;Username=postgres"
+echo Using TrainingCenterDemo. Automated tests are off.
 echo Leave the API and Angular windows open while using the site.
 powershell.exe -NoProfile -Command "if ((Get-NetTCPConnection -State Listen -LocalPort 5000,4200 -ErrorAction SilentlyContinue)) { Write-Host 'Stop the old API or Angular server on ports 5000 / 4200 first.'; exit 1 }; exit 0"
 if errorlevel 1 goto failed
@@ -20,13 +22,9 @@ powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $password=Rea
 if errorlevel 1 goto failed
 cd ..\training-center-client
 start "Training Center UI" cmd /k npm start -- --open
-cd ..
-node QA\run.mjs
-if errorlevel 1 goto failed
-echo Done. Open http://localhost:4200
-pause
+echo Open http://localhost:4200
 exit /b 0
 :failed
-echo Check the first error or QA\Results.md if tests ran.
+echo Check the first error above.
 pause
 exit /b 1

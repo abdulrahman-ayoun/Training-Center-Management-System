@@ -38,6 +38,24 @@ builder.Services.AddAuthentication("Bearer").AddJwtBearer(options =>
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+// Only initialize a fresh local demo. SQL runs once per database, even if users delete all students.
+if (app.Environment.IsDevelopment() && connection.Database == "TrainingCenterDemo")
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<TrainingCenterDbContext>();
+    await using var transaction = await db.Database.BeginTransactionAsync();
+    await db.Database.ExecuteSqlRawAsync("""
+        SELECT pg_advisory_xact_lock(7362194);
+        INSERT INTO "Students" ("Name","Email","Age","Major","Phone")
+        SELECT * FROM (VALUES
+            ('Ahmad Khalil','ahmad.khalil@example.org',23,'Software Engineering','0791234567'),
+            ('Sara Nasser','sara.nasser@example.org',22,'Computer Science','0781234567')
+        ) AS sample(name,email,age,major,phone)
+        WHERE NOT EXISTS (SELECT 1 FROM "Students")
+          AND NOT (SELECT is_called FROM "Students_Id_seq");
+        """);
+    await transaction.CommitAsync();
+}
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
