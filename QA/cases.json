@@ -1,0 +1,439 @@
+[
+  {
+    "label": "Register",
+    "method": "POST",
+    "path": "auth/register",
+    "status": 201,
+    "body": {
+      "email": "qa{{run}}@example.org",
+      "password": "Test-{{run}}!"
+    },
+    "save": "",
+    "auth": "no",
+    "check": ""
+  },
+  {
+    "label": "Duplicate email",
+    "method": "POST",
+    "path": "auth/register",
+    "status": 409,
+    "body": {
+      "email": "qa{{run}}@example.org",
+      "password": "Test-{{run}}!"
+    },
+    "save": "",
+    "auth": "no",
+    "check": ""
+  },
+  {
+    "label": "Wrong password",
+    "method": "POST",
+    "path": "auth/login",
+    "status": 401,
+    "body": {
+      "email": "qa{{run}}@example.org",
+      "password": "wrong-password"
+    },
+    "save": "",
+    "auth": "no",
+    "check": ""
+  },
+  {
+    "label": "Login",
+    "method": "POST",
+    "path": "auth/login",
+    "status": 200,
+    "body": {
+      "email": "qa{{run}}@example.org",
+      "password": "Test-{{run}}!"
+    },
+    "save": "token",
+    "auth": "no",
+    "check": ""
+  },
+  {
+    "label": "No token",
+    "method": "POST",
+    "path": "students",
+    "status": 401,
+    "body": {
+      "name": "Ahmad {{run}}",
+      "age": 22,
+      "major": "Software Engineering",
+      "phone": "0791234567",
+      "email": "ahmad{{run}}@example.org"
+    },
+    "save": "",
+    "auth": "no",
+    "check": ""
+  },
+  {
+    "label": "Invalid JWT",
+    "method": "POST",
+    "path": "students",
+    "status": 401,
+    "body": {
+      "name": "Ahmad {{run}}",
+      "age": 22,
+      "major": "Software Engineering",
+      "phone": "0791234567",
+      "email": "ahmad{{run}}@example.org"
+    },
+    "save": "",
+    "auth": "invalid",
+    "check": ""
+  },
+  {
+    "label": "Invalid age",
+    "method": "POST",
+    "path": "students",
+    "status": 400,
+    "body": {
+      "name": "Ahmad {{run}}",
+      "age": 12,
+      "major": "Software Engineering",
+      "phone": "0791234567",
+      "email": "ahmad{{run}}@example.org"
+    },
+    "save": "",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Create student with JWT",
+    "method": "POST",
+    "path": "students",
+    "status": 201,
+    "body": {
+      "name": "Ahmad {{run}}",
+      "age": 22,
+      "major": "Software Engineering",
+      "phone": "0791234567",
+      "email": "ahmad{{run}}@example.org"
+    },
+    "save": "student",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Search by name",
+    "method": "GET",
+    "path": "students?name=Ahmad%20{{run}}",
+    "status": 200,
+    "body": null,
+    "save": "",
+    "auth": "yes",
+    "check": "search"
+  },
+  {
+    "label": "Filter by major",
+    "method": "GET",
+    "path": "students?major=Software%20Engineering",
+    "status": 200,
+    "body": null,
+    "save": "",
+    "auth": "yes",
+    "check": "filter"
+  },
+  {
+    "label": "Edit student",
+    "method": "PUT",
+    "path": "students/{{student}}",
+    "status": 204,
+    "body": {
+      "name": "Ahmad {{run}}",
+      "age": 23,
+      "major": "Software Engineering",
+      "phone": "0791234567",
+      "email": "ahmad{{run}}@example.org"
+    },
+    "save": "",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Read edited student",
+    "method": "GET",
+    "path": "students/{{student}}",
+    "status": 200,
+    "body": null,
+    "save": "",
+    "auth": "yes",
+    "check": "age"
+  },
+  {
+    "label": "Temporary student",
+    "method": "POST",
+    "path": "students",
+    "status": 201,
+    "body": {
+      "name": "Sara {{run}}",
+      "age": 22,
+      "major": "Software Engineering",
+      "phone": "0791234567",
+      "email": "sara{{run}}@example.org"
+    },
+    "save": "temp",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Delete student",
+    "method": "DELETE",
+    "path": "students/{{temp}}",
+    "status": 204,
+    "body": null,
+    "save": "",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Missing student",
+    "method": "GET",
+    "path": "students/{{temp}}",
+    "status": 404,
+    "body": null,
+    "save": "",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Second student",
+    "method": "POST",
+    "path": "students",
+    "status": 201,
+    "body": {
+      "name": "Sara {{run}}",
+      "age": 22,
+      "major": "Software Engineering",
+      "phone": "0791234567",
+      "email": "sara{{run}}@example.org"
+    },
+    "save": "other",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Create instructor",
+    "method": "POST",
+    "path": "instructors",
+    "status": 201,
+    "body": {
+      "name": "Lina",
+      "email": "lina{{run}}@example.org",
+      "specialization": "Web"
+    },
+    "save": "teacher",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Edit instructor",
+    "method": "PUT",
+    "path": "instructors/{{teacher}}",
+    "status": 204,
+    "body": {
+      "name": "Lina",
+      "email": "lina{{run}}@example.org",
+      "specialization": "Angular"
+    },
+    "save": "",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Invalid dates",
+    "method": "POST",
+    "path": "courses",
+    "status": 400,
+    "body": {
+      "title": "Angular {{run}}",
+      "description": "Web course",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-01",
+      "capacity": 1,
+      "instructorId": null
+    },
+    "save": "",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Unassigned course",
+    "method": "POST",
+    "path": "courses",
+    "status": 201,
+    "body": {
+      "title": "Angular {{run}}",
+      "description": "Web course",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-10",
+      "capacity": 1,
+      "instructorId": null
+    },
+    "save": "course",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Edit course",
+    "method": "PUT",
+    "path": "courses/{{course}}",
+    "status": 204,
+    "body": {
+      "title": "Angular {{run}}",
+      "description": "Angular basics",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-10",
+      "capacity": 1,
+      "instructorId": null
+    },
+    "save": "",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Assign instructor",
+    "method": "PUT",
+    "path": "courses/{{course}}/instructor",
+    "status": 204,
+    "body": {
+      "instructorId": "{{teacher}}"
+    },
+    "save": "",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Linked instructor",
+    "method": "DELETE",
+    "path": "instructors/{{teacher}}",
+    "status": 409,
+    "body": null,
+    "save": "",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Enroll",
+    "method": "POST",
+    "path": "enrollments",
+    "status": 201,
+    "body": {
+      "studentId": "{{student}}",
+      "courseId": "{{course}}"
+    },
+    "save": "enrollment",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Duplicate enrollment",
+    "method": "POST",
+    "path": "enrollments",
+    "status": 409,
+    "body": {
+      "studentId": "{{student}}",
+      "courseId": "{{course}}"
+    },
+    "save": "",
+    "auth": "yes",
+    "check": "duplicate"
+  },
+  {
+    "label": "Full course",
+    "method": "POST",
+    "path": "enrollments",
+    "status": 409,
+    "body": {
+      "studentId": "{{other}}",
+      "courseId": "{{course}}"
+    },
+    "save": "",
+    "auth": "yes",
+    "check": "full"
+  },
+  {
+    "label": "Student courses",
+    "method": "GET",
+    "path": "students/{{student}}/courses",
+    "status": 200,
+    "body": null,
+    "save": "",
+    "auth": "yes",
+    "check": "one"
+  },
+  {
+    "label": "Course roster",
+    "method": "GET",
+    "path": "courses/{{course}}/students",
+    "status": 200,
+    "body": null,
+    "save": "",
+    "auth": "yes",
+    "check": "one"
+  },
+  {
+    "label": "Seat count",
+    "method": "GET",
+    "path": "courses/{{course}}",
+    "status": 200,
+    "body": null,
+    "save": "",
+    "auth": "yes",
+    "check": "count"
+  },
+  {
+    "label": "Unsafe course delete",
+    "method": "DELETE",
+    "path": "courses/{{course}}",
+    "status": 409,
+    "body": null,
+    "save": "",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Cancel enrollment",
+    "method": "PUT",
+    "path": "enrollments/{{enrollment}}/cancel",
+    "status": 204,
+    "body": null,
+    "save": "",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Empty roster",
+    "method": "GET",
+    "path": "courses/{{course}}/students",
+    "status": 200,
+    "body": null,
+    "save": "",
+    "auth": "yes",
+    "check": "empty"
+  },
+  {
+    "label": "Re-use seat",
+    "method": "POST",
+    "path": "enrollments",
+    "status": 201,
+    "body": {
+      "studentId": "{{other}}",
+      "courseId": "{{course}}"
+    },
+    "save": "second",
+    "auth": "yes",
+    "check": ""
+  },
+  {
+    "label": "Release seat",
+    "method": "PUT",
+    "path": "enrollments/{{second}}/cancel",
+    "status": 204,
+    "body": null,
+    "save": "",
+    "auth": "yes",
+    "check": ""
+  }
+]

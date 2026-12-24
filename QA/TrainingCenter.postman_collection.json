@@ -1,0 +1,1193 @@
+{
+  "info": {
+    "name": "Training Center \u2022 QA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Register",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"qa{{run}}@example.org\",\n  \"password\": \"Test-{{run}}!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('run',String(Date.now()));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Duplicate email",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"qa{{run}}@example.org\",\n  \"password\": \"Test-{{run}}!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 409',()=>pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Wrong password",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"qa{{run}}@example.org\",\n  \"password\": \"wrong-password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 401',()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Login",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"qa{{run}}@example.org\",\n  \"password\": \"Test-{{run}}!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('token',pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 No token",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ahmad {{run}}\",\n  \"age\": 22,\n  \"major\": \"Software Engineering\",\n  \"phone\": \"0791234567\",\n  \"email\": \"ahmad{{run}}@example.org\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 401',()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Invalid JWT",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ahmad {{run}}\",\n  \"age\": 22,\n  \"major\": \"Software Engineering\",\n  \"phone\": \"0791234567\",\n  \"email\": \"ahmad{{run}}@example.org\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "bad-token",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 401',()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Invalid age",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ahmad {{run}}\",\n  \"age\": 12,\n  \"major\": \"Software Engineering\",\n  \"phone\": \"0791234567\",\n  \"email\": \"ahmad{{run}}@example.org\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Create student with JWT",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ahmad {{run}}\",\n  \"age\": 22,\n  \"major\": \"Software Engineering\",\n  \"phone\": \"0791234567\",\n  \"email\": \"ahmad{{run}}@example.org\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('student',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Search by name",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/api/students?name=Ahmad%20{{run}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json(),vars=pm.collectionVariables.toObject();",
+              "pm.test('Response data',()=>pm.expect(data.some(x=>x.id==vars.student) && data.every(x=>x.name.includes(vars.run))).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Filter by major",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/api/students?major=Software%20Engineering",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json(),vars=pm.collectionVariables.toObject();",
+              "pm.test('Response data',()=>pm.expect(data.some(x=>x.id==vars.student) && data.every(x=>x.major==='Software Engineering')).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Edit student",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:5000/api/students/{{student}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ahmad {{run}}\",\n  \"age\": 23,\n  \"major\": \"Software Engineering\",\n  \"phone\": \"0791234567\",\n  \"email\": \"ahmad{{run}}@example.org\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Read edited student",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/api/students/{{student}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json(),vars=pm.collectionVariables.toObject();",
+              "pm.test('Response data',()=>pm.expect(data.age===23).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Temporary student",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Sara {{run}}\",\n  \"age\": 22,\n  \"major\": \"Software Engineering\",\n  \"phone\": \"0791234567\",\n  \"email\": \"sara{{run}}@example.org\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('temp',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Delete student",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:5000/api/students/{{temp}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Missing student",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/api/students/{{temp}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 404',()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Second student",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Sara {{run}}\",\n  \"age\": 22,\n  \"major\": \"Software Engineering\",\n  \"phone\": \"0791234567\",\n  \"email\": \"sara{{run}}@example.org\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('other',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Create instructor",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/instructors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Lina\",\n  \"email\": \"lina{{run}}@example.org\",\n  \"specialization\": \"Web\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('teacher',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Edit instructor",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:5000/api/instructors/{{teacher}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Lina\",\n  \"email\": \"lina{{run}}@example.org\",\n  \"specialization\": \"Angular\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Invalid dates",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/courses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Angular {{run}}\",\n  \"description\": \"Web course\",\n  \"startDate\": \"2027-01-01\",\n  \"endDate\": \"2027-01-01\",\n  \"capacity\": 1,\n  \"instructorId\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Unassigned course",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/courses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Angular {{run}}\",\n  \"description\": \"Web course\",\n  \"startDate\": \"2027-01-01\",\n  \"endDate\": \"2027-01-10\",\n  \"capacity\": 1,\n  \"instructorId\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('course',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Edit course",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:5000/api/courses/{{course}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Angular {{run}}\",\n  \"description\": \"Angular basics\",\n  \"startDate\": \"2027-01-01\",\n  \"endDate\": \"2027-01-10\",\n  \"capacity\": 1,\n  \"instructorId\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Assign instructor",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:5000/api/courses/{{course}}/instructor",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"instructorId\": \"{{teacher}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Linked instructor",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:5000/api/instructors/{{teacher}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 409',()=>pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Enroll",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/enrollments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": \"{{student}}\",\n  \"courseId\": \"{{course}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('enrollment',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Duplicate enrollment",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/enrollments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": \"{{student}}\",\n  \"courseId\": \"{{course}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 409',()=>pm.response.to.have.status(409));",
+              "const data=pm.response.json(),vars=pm.collectionVariables.toObject();",
+              "pm.test('Response data',()=>pm.expect(data.message==='Student already enrolled.').to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Full course",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/enrollments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": \"{{other}}\",\n  \"courseId\": \"{{course}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 409',()=>pm.response.to.have.status(409));",
+              "const data=pm.response.json(),vars=pm.collectionVariables.toObject();",
+              "pm.test('Response data',()=>pm.expect(data.message==='Course is full.').to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Student courses",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/api/students/{{student}}/courses",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json(),vars=pm.collectionVariables.toObject();",
+              "pm.test('Response data',()=>pm.expect(data.length===1).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Course roster",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/api/courses/{{course}}/students",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json(),vars=pm.collectionVariables.toObject();",
+              "pm.test('Response data',()=>pm.expect(data.length===1).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 Seat count",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/api/courses/{{course}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json(),vars=pm.collectionVariables.toObject();",
+              "pm.test('Response data',()=>pm.expect(data.registeredStudentCount===1 && data.instructorId==vars.teacher).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Unsafe course delete",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:5000/api/courses/{{course}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 409',()=>pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 Cancel enrollment",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:5000/api/enrollments/{{enrollment}}/cancel",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 Empty roster",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/api/courses/{{course}}/students",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json(),vars=pm.collectionVariables.toObject();",
+              "pm.test('Response data',()=>pm.expect(data.length===0).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 Re-use seat",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/enrollments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": \"{{other}}\",\n  \"courseId\": \"{{course}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('second',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 Release seat",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:5000/api/enrollments/{{second}}/cancel",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

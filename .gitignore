@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+node_modules/
+.env
+
+.tools/
+.angular/
+dist/
+*.bak

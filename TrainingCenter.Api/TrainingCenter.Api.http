@@ -1,0 +1,11 @@
+@api = http://localhost:5000/api
+
+GET {{api}}/students
+###
+GET {{api}}/students?name=Ahmad&major=Software%20Engineering
+###
+GET {{api}}/instructors
+###
+GET {{api}}/courses
+###
+GET http://localhost:5000/openapi/v1.json
